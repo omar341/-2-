@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جدول شيفتات مطار 2</title>
+<meta name="theme-color" content="#2c3170">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شيفتات مطار 2">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#14202b; --muted:#5b6b7a; --line:#d5dce3; --ring:#2f6bff;
+  --day-bg:#f4b73f; --day-ink:#2a1d00;
+  --night-bg:#2c3170; --night-ink:#f1f2ff;
+  --off-bg:#1f8a70; --off-ink:#ffffff;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161c; --surface:#18202a; --ink:#e8eef3; --muted:#93a3b2; --line:#2b3743; --ring:#6ea2ff;
+    --day-bg:#d9a82e; --day-ink:#1c1400;
+    --night-bg:#33459a; --night-ink:#f1f2ff;
+    --off-bg:#26a283; --off-ink:#04261d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18202a; --ink:#e8eef3; --muted:#93a3b2; --line:#2b3743; --ring:#6ea2ff;
+  --day-bg:#d9a82e; --day-ink:#1c1400;
+  --night-bg:#33459a; --night-ink:#f1f2ff;
+  --off-bg:#26a283; --off-ink:#04261d;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif; line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+main{max-width:460px; margin:0 auto; padding:18px 14px 36px}
+h1{font-size:1.35rem; font-weight:800; margin:4px 0 14px}
+button,input{font:inherit; color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+
+.search input{
+  width:100%; box-sizing:border-box; padding:12px 16px; font-size:1rem;
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.chips:empty{display:none}
+.chip-p{
+  padding:5px 16px; border-radius:999px; cursor:pointer; font-size:.95rem;
+  background:var(--surface); border:1px solid var(--line);
+}
+.chip-p[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.nomatch{color:var(--muted); font-size:.95rem; padding:5px 2px}
+.chip-p .gdot{display:inline-block; vertical-align:middle; margin-inline-end:6px}
+
+.bar{display:flex; gap:8px; margin-top:12px}
+.bar button, .bar input{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:12px 12px; font-size:1rem; cursor:pointer;
+}
+.bar input{flex:1; min-width:0; text-align:center; box-sizing:border-box}
+
+.card{margin-top:14px; padding:20px 22px 24px; border-radius:22px; background:var(--r-bg); color:var(--r-ink)}
+.card[data-state="day"]{--r-bg:var(--day-bg); --r-ink:var(--day-ink)}
+.card[data-state="night"]{--r-bg:var(--night-bg); --r-ink:var(--night-ink)}
+.card[data-state="off"]{--r-bg:var(--off-bg); --r-ink:var(--off-ink)}
+.card .top{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.card .date{font-size:1.05rem; opacity:.9}
+.card .who{
+  font-size:.9rem; font-weight:600; padding:1px 14px; border-radius:999px;
+  background:rgba(127,127,127,.28);
+  background:color-mix(in srgb, currentColor 16%, transparent);
+}
+.card h2{font-size:3.2rem; font-weight:800; line-height:1.15; margin:6px 0 10px}
+.card .hours{font-size:1.25rem; font-weight:600}
+.card .note{font-size:.95rem; opacity:.9; margin-top:2px}
+
+.team{margin-top:14px; padding:14px 16px 8px; border-radius:22px; background:var(--surface); border:1px solid var(--line)}
+.team h3{margin:0 0 6px; font-size:1rem; font-weight:600; color:var(--muted)}
+.trow{display:flex; align-items:flex-start; gap:14px; padding:12px 0}
+.trow + .trow{border-top:1px solid var(--line)}
+.tag{
+  flex:none; min-width:64px; text-align:center; font-size:.9rem; font-weight:600; margin-top:2px;
+  padding:2px 12px; border-radius:999px; background:var(--c-bg); color:var(--c-ink);
+}
+.tag[data-state="day"]{--c-bg:var(--day-bg); --c-ink:var(--day-ink)}
+.tag[data-state="night"]{--c-bg:var(--night-bg); --c-ink:var(--night-ink)}
+.tag[data-state="off"]{--c-bg:transparent; --c-ink:var(--muted); border:1px solid var(--line)}
+.gcol{flex:1; min-width:0; display:flex; flex-direction:column; gap:14px}
+.ghead{display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-weight:800; font-size:1.05rem; margin-bottom:6px}
+.inv{font-size:.85rem; font-weight:600; padding:1px 10px; border-radius:999px; border:1px dashed var(--line); color:var(--muted)}
+.card .inv{border-color:currentColor; color:inherit; opacity:.9; display:inline-block; margin-top:8px}
+.chip-p .inv-s{font-size:.8rem; color:var(--muted); margin-inline-start:6px}
+.chip-p[aria-pressed="true"] .inv-s{color:inherit; opacity:.8}
+.gdot{width:10px; height:10px; border-radius:50%; flex:none}
+.sub{font-size:.85rem; font-weight:400; color:var(--muted)}
+.members{display:flex; flex-wrap:wrap; gap:6px}
+.pname{
+  padding:2px 12px; border:1px solid var(--line); border-radius:999px; background:transparent;
+  font-size:.95rem; font-weight:600; cursor:pointer;
+}
+.pname[aria-current="true"]{border-color:var(--ring); box-shadow:0 0 0 1px var(--ring)}
+
+.cal{margin-top:14px; padding:16px 14px 18px; border-radius:22px; background:var(--surface); border:1px solid var(--line)}
+.cal-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px}
+.cal-head button{background:transparent; border:1px solid var(--line); border-radius:14px; padding:8px 16px; cursor:pointer}
+.cal-head strong{font-size:1.35rem; font-weight:800}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+.wd{text-align:center; color:var(--muted); font-size:.95rem; padding-bottom:4px}
+.empty{aspect-ratio:1/1.08}
+.cell{
+  position:relative; aspect-ratio:1/1.08; padding:0; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  background:transparent; border:0; border-radius:12px; color:var(--muted);
+  font-size:1.25rem; font-weight:800; line-height:1.1;
+}
+.cell .ico{font-size:.72rem; font-weight:600; line-height:1.1}
+.cell[data-state="day"]{background:var(--day-bg); color:var(--day-ink)}
+.cell[data-state="night"]{background:var(--night-bg); color:var(--night-ink)}
+.cell[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ring)}
+.cell.today::after{content:""; position:absolute; top:6px; right:7px; width:6px; height:6px; border-radius:50%; background:currentColor}
+.cell[data-state="off"].today{color:var(--ink)}
+.legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; font-size:.9rem; color:var(--muted)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:14px; height:14px; border-radius:4px; display:inline-block; border:1px solid var(--line)}
+.legend .d{background:var(--day-bg); border-color:transparent}
+.legend .n{background:var(--night-bg); border-color:transparent}
+</style>
+</head>
+<body>
+<main>
+  <h1>جدول شيفتات مطار 2</h1>
+
+  <div class="search">
+    <input type="search" id="q" placeholder="ابحث باسم أي حد" aria-label="ابحث باسم أي حد" autocomplete="off">
+    <div class="chips" id="groups"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="bar">
+    <button type="button" id="prev">قبله</button>
+    <input type="date" id="d" aria-label="اختار التاريخ">
+    <button type="button" id="next">بعده</button>
+    <button type="button" id="today">النهارده</button>
+  </div>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="top"><span class="date" id="date"></span><span class="who" id="who"></span></div>
+    <h2 id="label"></h2>
+    <div class="hours" id="hours"></div>
+    <div class="note" id="note"></div>
+    <span class="inv" id="inv"></span>
+  </section>
+
+  <section class="team">
+    <h3>مين شغال في اليوم ده</h3>
+    <div id="teamrows"></div>
+  </section>
+
+  <section class="cal">
+    <div class="cal-head">
+      <button type="button" id="mprev">السابق</button>
+      <strong id="mtitle"></strong>
+      <button type="button" id="mnext">التالي</button>
+    </div>
+    <div class="grid" id="wd"></div>
+    <div class="grid" id="grid" style="margin-top:2px"></div>
+    <div class="legend">
+      <span><i class="d"></i>نهار</span>
+      <span><i class="n"></i>ليل</span>
+      <span><i></i>إجازة</span>
+    </div>
+  </section>
+</main>
+
+<script>
+// Register Service Worker for offline support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(err) {
+      console.log('SW registration failed:', err);
+    });
+  });
+}
+
+// Wed 14 Oct 2026: وردية عمر on day shift, وردية أحمد أشرف on night shift.
+// Each group follows the same 4-day cycle (day, night, off, off), staggered by one day.
+var ANCHOR = Date.UTC(2026, 9, 14);
+var DAY = 86400000;
+var GROUPS = [
+  {name:'عمر',       inv:'حسن',       off:0, dot:'#e8b923', members:['عمر','ميلاد','فوزي','حسام','ريان','عبدالحميد','سليم']},
+  {name:'أحمد أشرف', inv:'حازم',      off:3, dot:'#3b82f6', members:['أحمد أشرف','هاني','يوسف','عبدالرحمن عصام','شرارة']},
+  {name:'كريم',      inv:'أيمن جابر', off:1, dot:'#22a559', members:['كريم','كيرولس','جميل','أحمد فارس','كريم نصر','المنوفي']},
+  {name:'يحيى',      inv:'فؤاد',      off:2, dot:'#8b5cf6', members:['يحيى','أدهم','فادي','مراد','جيوشي']}
+];
+var STATES = [
+  {key:'day',   label:'شيفت نهار', hours:'من 8 الصبح لـ 8 بليل',          note:'وبكرة شيفت ليل'},
+  {key:'night', label:'شيفت ليل',  hours:'من 8 بليل لـ 8 الصبح تاني يوم', note:'وبعد الشيفت يومين إجازة'},
+  {key:'off',   label:'إجازة',     hours:'شيفت الليل بيخلص 8 الصبح',      note:'وبعدها إجازة، وبكرة إجازة كمان'},
+  {key:'off',   label:'إجازة',     hours:'إجازة كاملة',                    note:'وبكرة شيفت نهار'}
+];
+var PEOPLE = [];
+GROUPS.forEach(function(g){ g.members.forEach(function(n){ PEOPLE.push({name:n, g:g}); }); });
+
+var fullFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+var monthFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {month:'long', year:'numeric', timeZone:'UTC'});
+var dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day:'numeric', month:'long', timeZone:'UTC'});
+
+var input = document.getElementById('d');
+var qEl = document.getElementById('q');
+var sel, viewY, viewM, todayT;
+var person = PEOPLE[0];
+var groupMode = false;
+
+function parse(v){ var p = v.split('-').map(Number); return Date.UTC(p[0], p[1]-1, p[2]); }
+function toISO(t){ return new Date(t).toISOString().slice(0,10); }
+function idxFor(off, t){ var n = Math.round((t - ANCHOR) / DAY); return (((n - off) % 4) + 4) % 4; }
+function stateFor(t){ return STATES[idxFor(person.g.off, t)]; }
+function norm(s){
+  return s.trim().toLowerCase()
+    .replace(/[ً-ٟـ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه');
+}
+function matches(){
+  var q = norm(qEl.value);
+  if(!q) return [];
+  var byGroup = q.indexOf(norm('وردي')) === 0;
+  return PEOPLE.filter(function(p){
+    if(norm(p.name).indexOf(q) > -1) return true;
+    return byGroup && norm('وردية ' + p.g.name).indexOf(q) > -1;
+  });
+}
+(function(){ var n = new Date(); todayT = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); })();
+
+function select(t){
+  sel = t;
+  var d = new Date(t);
+  viewY = d.getUTCFullYear();
+  viewM = d.getUTCMonth();
+  render();
+}
+
+function renderChips(){
+  var box = document.getElementById('chips');
+  box.textContent = '';
+  if(!qEl.value.trim()) return;
+  var m = matches();
+  if(!m.length){
+    var n = document.createElement('div');
+    n.className = 'nomatch';
+    n.textContent = 'مفيش حد بالاسم ده';
+    box.appendChild(n);
+    return;
+  }
+  m.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-p';
+    b.textContent = p.name;
+    b.setAttribute('aria-pressed', p === person ? 'true' : 'false');
+    b.addEventListener('click', function(){ person = p; groupMode = false; render(); });
+    box.appendChild(b);
+  });
+}
+
+function renderGroups(){
+  var box = document.getElementById('groups');
+  box.textContent = '';
+  GROUPS.forEach(function(g){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip-p';
+    var dot = document.createElement('span');
+    dot.className = 'gdot';
+    dot.style.background = g.dot;
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode('وردية ' + g.name));
+    var is = document.createElement('span');
+    is.className = 'inv-s';
+    is.textContent = '· مباحث ' + g.inv;
+    b.appendChild(is);
+    b.setAttribute('aria-pressed', groupMode && person.g === g ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      qEl.value = '';
+      person = PEOPLE.filter(function(p){ return p.g === g; })[0];
+      groupMode = true;
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderCard(){
+  var s = stateFor(sel);
+  document.getElementById('card').setAttribute('data-state', s.key);
+  document.getElementById('date').textContent = fullFmt.format(sel);
+  document.getElementById('who').textContent = groupMode ? 'وردية ' + person.g.name : (person.name === person.g.name ? person.name : person.name + ' (وردية ' + person.g.name + ')');
+  document.getElementById('label').textContent = s.label;
+  document.getElementById('hours').textContent = s.hours;
+  document.getElementById('note').textContent = s.note;
+  document.getElementById('inv').textContent = 'أمين المباحث: ' + person.g.inv;
+}
+
+function renderTeam(){
+  var rows = [
+    {key:'day', tag:'نهار', list:[]},
+    {key:'night', tag:'ليل', list:[]},
+    {key:'off', tag:'إجازة', list:[]}
+  ];
+  GROUPS.forEach(function(g){
+    var i = idxFor(g.off, sel);
+    rows[i === 0 ? 0 : i === 1 ? 1 : 2].list.push({g:g, finishing:i === 2});
+  });
+  var box = document.getElementById('teamrows');
+  box.textContent = '';
+  rows.forEach(function(r){
+    var row = document.createElement('div');
+    row.className = 'trow';
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.setAttribute('data-state', r.key);
+    tag.textContent = r.tag;
+    row.appendChild(tag);
+    var col = document.createElement('div');
+    col.className = 'gcol';
+    r.list.forEach(function(x){
+      var blk = document.createElement('div');
+      var head = document.createElement('div');
+      head.className = 'ghead';
+      var dot = document.createElement('span');
+      dot.className = 'gdot';
+      dot.style.background = x.g.dot;
+      head.appendChild(dot);
+      var title = document.createElement('span');
+      title.textContent = 'وردية ' + x.g.name;
+      head.appendChild(title);
+      var inv = document.createElement('span');
+      inv.className = 'inv';
+      inv.textContent = 'أمين المباحث: ' + x.g.inv;
+      head.appendChild(inv);
+      if(x.finishing){
+        var sub = document.createElement('span');
+        sub.className = 'sub';
+        sub.textContent = '(بيخلصوا ليل 8 الصبح)';
+        head.appendChild(sub);
+      }
+      blk.appendChild(head);
+      var mem = document.createElement('div');
+      mem.className = 'members';
+      x.g.members.forEach(function(n){
+        var p = PEOPLE.filter(function(pp){ return pp.g === x.g && pp.name === n; })[0];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pname';
+        b.textContent = n;
+        if(!groupMode && p === person) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', function(){ qEl.value = ''; person = p; groupMode = false; render(); });
+        mem.appendChild(b);
+      });
+      blk.appendChild(mem);
+      col.appendChild(blk);
+    });
+    row.appendChild(col);
+    box.appendChild(row);
+  });
+}
+
+function renderCal(){
+  var first = Date.UTC(viewY, viewM, 1);
+  document.getElementById('mtitle').textContent = monthFmt.format(first);
+  var offset = (new Date(first).getUTCDay() + 1) % 7; // week starts on Saturday
+  var daysIn = new Date(Date.UTC(viewY, viewM + 1, 0)).getUTCDate();
+  var grid = document.getElementById('grid');
+  grid.textContent = '';
+  var i;
+  for(i = 0; i < offset; i++){
+    var e = document.createElement('div');
+    e.className = 'empty';
+    grid.appendChild(e);
+  }
+  for(var d = 1; d <= daysIn; d++){
+    var t = Date.UTC(viewY, viewM, d);
+    var st = stateFor(t);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell' + (t === todayT ? ' today' : '');
+    b.setAttribute('data-state', st.key);
+    b.setAttribute('aria-pressed', t === sel ? 'true' : 'false');
+    b.setAttribute('aria-label', dayFmt.format(t) + '، ' + st.label);
+    var num = document.createElement('span');
+    num.textContent = String(d);
+    b.appendChild(num);
+    var ico = document.createElement('span');
+    ico.className = 'ico';
+    ico.textContent = st.label.replace('شيفت ', '');
+    b.appendChild(ico);
+    b.addEventListener('click', (function(tt){ return function(){ select(tt); }; })(t));
+    grid.appendChild(b);
+  }
+}
+
+function render(){
+  input.value = toISO(sel);
+  renderChips();
+  renderGroups();
+  renderCard();
+  renderTeam();
+  renderCal();
+}
+
+function moveMonth(n){
+  viewM += n;
+  if(viewM < 0){ viewM = 11; viewY--; }
+  if(viewM > 11){ viewM = 0; viewY++; }
+  renderCal();
+}
+
+var wd = document.getElementById('wd');
+['س','ح','ن','ث','ر','خ','ج'].forEach(function(x){
+  var c = document.createElement('div');
+  c.className = 'wd';
+  c.textContent = x;
+  wd.appendChild(c);
+});
+
+qEl.addEventListener('input', function(){
+  var m = matches();
+  if(m.length === 1){ person = m[0]; groupMode = false; }
+  render();
+});
+qEl.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    var m = matches();
+    if(m.length){ person = m[0]; groupMode = false; render(); qEl.blur(); }
+  }
+});
+input.addEventListener('input', function(){ if(input.value) select(parse(input.value)); });
+document.getElementById('prev').addEventListener('click', function(){ select(sel - DAY); });
+document.getElementById('next').addEventListener('click', function(){ select(sel + DAY); });
+document.getElementById('today').addEventListener('click', function(){ select(todayT); });
+document.getElementById('mprev').addEventListener('click', function(){ moveMonth(-1); });
+document.getElementById('mnext').addEventListener('click', function(){ moveMonth(1); });
+
+select(todayT);
+</script>
+</body>
+</html>
